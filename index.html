@@ -2241,7 +2241,13 @@ function bloom(x,y,r,c,z,n){
    let a=tau*i/n,xx=x+r*.514*sin(a),yy=y+r*.514*cos(a);
    let petal=path('M0 -.48 Q-.43 -.33 -.38 -.01 Q-.36 .31 -.03 .57 Q.26 .47 .385 .07 Q.46 -.27 0 -.48 Z',12).map(([u,v])=>[xx+r*(u*cos(a)+v*sin(a)),yy+r*(v*cos(a)-u*sin(a))]);
 cut(g,petal,shade(c,-.15),z,.094);
-   cut(g,petal.map(([u,v])=>[xx+(u-xx)*.93,yy+(v-yy)*.93]),shade(c,i%2?.042:.012),z+.053,.063);
+   const inner=petal.map(([u,v])=>[xx+(u-xx)*.92,yy+(v-yy)*.92]);
+   cut(g,inner,shade(c,i%2?.042:.012),z+.053,.063);
+   // A shallow, gently domed paper petal, cut in facets with a plush-looking rounded crease.
+   for(let j=0;j<inner.length;j++){
+    const [u,v]=inner[j],[U,V]=inner[(j+1)%inner.length];
+    facet(g,[[xx,yy,z+.134],[u,v,z+.063],[U,V,z+.063]],shade(c,.025+.026*cos(j/inner.length*tau+a)),mat)
+   }
    for(let tick of [-.055,.055])stroke(g,x+tick*r*cos(a),y-tick*r*sin(a),x+.37*r*sin(a)+tick*r*cos(a),y+.37*r*cos(a)-tick*r*sin(a),.023,'#f3deae',z+.075,.009)
   }
   dot(g,x,y,.112*r,.112*r,'#f9e5a8',z+.105,.063)
@@ -2251,36 +2257,127 @@ cut(g,petal,shade(c,-.15),z,.094);
  bloom(.25,3.597,1.042,'#eab9bf',.769,5);
  return g
 }
-function letter(){
- lights('#ffe3c1','#fff7ef','#b1bed1',.813);book('#ead6b8','#833b35');
- const mail=leaf(root,0,.146,.978,.209,-.036,.681);
- let cream='#fff0cf';
- bar(mail,0,0,8.324,5.361,'#b05e44',0,.144);
- const flap=group(mail,0,5.361,.037);
- cut(flap,[[-4.162,0],[0,-3.377],[4.162,0]],'#ba6746',.126,.083);
- cut(flap,[[-3.845,-.054],[0,-3.177],[3.845,-.054]],'#d88255',.162,.05);
- let blank=group(mail,0,.369,.177);
- bar(blank,0,0,7.182,4.76,cream,.018,.055);
- let half=group(blank,0,4.756,0);
- bar(half,0,0,7.182,4.77,cream,.031,.041);
- cut(mail,[[-4.162,0],[-4.162,5.29],[0,2.002],[4.162,5.29],[4.162,0]],'#cf805b',.229,.066);
- cut(mail,[[-4.162,0],[0,3.241],[4.162,0]],'#dc9061',.269,.068);
- let seal=group(flap,0,-2.79,.219);
- dot(seal,0,0,.708,.687,'#832826',0,.157,mat,28);
- dot(seal,0,0,.577,.551,'#c84832',.067,.092,mat,28);
- for(let i=0;i<5;i++){
-  let a=i*tau/5;almond(seal,.193*sin(a),.193*cos(a),.121,.201,-a,'#f2bc6d',.102,.048)
+// The final mail sits before the same two miniature winter-city reliefs used in the opening.
+function letterBackdrop(){
+ const wall=leaf(root,0,.105,-3.82,.15,0,.74);
+ const arch=(w,h,b=0)=>[[-w/2,b],[-w/2,h*.51],...seq(43,i=>{let a=PI-i*PI/42;return [w/2*cos(a),h*.51+h*.49*sin(a)]}),[w/2,b]];
+ cut(wall,arch(12.76,8.62),'#18364d',-1.23,.37,mat,'#162c41');
+ cut(wall,arch(12.43,8.41,.09),'#c2a26b',-1.03,.06);
+ cut(wall,arch(12.18,8.24,.16),'#29495d',-.95,.13);
+ cut(wall,arch(11.91,8.02,.22),'#456173',-.77,.10);
+ cut(wall,arch(11.66,7.81,.27),'#283e55',-.59,.16);
+ // Nested edges catch the oblique light: a thick open-front paper shadowbox, not a painted background.
+ line(wall,arch(12.27,8.30,.14),.023,'#f4dca5',-.87,.015,lit);
+ haze(wall,0,5.50,-.44,9.4,7.0,'#7585a4',.35);
+ for(let i=0;i<3;i++){
+  let z=-.42+i*.105,h=.64+i*.42;
+  let hills=seq(52,j=>{let x=-5.82+11.64*j/51,y=h+.14*sin(x*1.9+i)+.11*cos(x*.85-i*2.5);return [x,y]});
+  cut(wall,[[-5.82,.33],...hills,[5.82,.33]],['#485d70','#6a8290','#cbd9d4'][i],z,.07);
+  line(wall,hills,.056,['#90a5b0','#a9c0c2','#edf0e5'][i],z+.045,.014,mat);
  }
- dot(seal,0,0,.077,.077,'#ffe3a4',.119,.03);
+ if(typeof winterUIBE==='function'&&typeof winterSophia==='function'){
+  const cityTerrace=(x,y,width,z)=>{
+   const pts=[[x-width/2,y-1.34],[x-width/2+.12,y-.30],[x-width/2+.28,y],[x+width/2-.18,y],[x+width/2,y-.27],[x+width/2,y-1.34]];
+   cut(wall,pts,'#aebfca',z,.20,mat);
+   cut(wall,[[x-width/2+.09,y-.15],[x-width/2+.33,y+.04],[x+width/2-.28,y+.04],[x+width/2-.06,y-.16]],'#f4efdf',z+.14,.10,mat);
+  };
+  cityTerrace(-3.35,3.02,5.58,.04);cityTerrace(3.14,2.29,4.72,.18);
+  const beijing=winterUIBE(wall),harbin=winterSophia(wall);
+  beijing.scale.setScalar(.91);beijing.position.set(-3.35,3.02,.10);beijing.rotation.y=.055;
+  harbin.scale.setScalar(.88);harbin.position.set(3.14,2.29,.25);harbin.rotation.y=-.065;
+ }
+ // A single filigree route unites the two paper cities under a warm, winter-lit arch.
+ const ribbon=group(wall,0,0,.73);
+ const arc=seq(44,i=>{let u=i/43,x=-4.73+9.46*u;return [x,6.35+1.02*sin(PI*u)+.26*u]});
+ line(ribbon,arc,.105,'#926c3d',-.035,.018,mat);
+ line(ribbon,arc,.041,'#efcb7a',.035,.012,lit);
+ for(let i=0;i<7;i++){
+  const u=(i+.5)/7,x=-4.73+9.46*u,y=6.35+1.02*sin(PI*u)+.26*u;
+  dot(ribbon,x,y,.035,.035,'#fff3c6',.056,.013,lit,9)
+ }
+ const join=haze(ribbon,0,7.36,.01,1.02,1.02,'#efc66c',.32);
+ shimmer(ribbon,0,7.36,.13,'#fff3bd',.085,lit);
+ let rr=rng(4771);
+ for(let i=0;i<58;i++){
+  let x=(rr()-.5)*10.9,y=.65+rr()*6.83;if((abs(x)>4.85&&y>6.0)||y>7.3-abs(x)*.11)continue;
+  dot(wall,x,y,.015+rr()*.024,.015+rr()*.024,i%7?'#afc2d0':'#ffdf9b',-.27,.004,lit,8)
+ }
+ animate.push((t,a)=>{join.material.opacity=.27+.09*sin(t*1.2);if(reduced)join.material.opacity=.32});
+}
+// Triangular folded cardstock panel with a lifted ridge and a genuinely thick edge.
+function mailFacet(g,vertices,col,d=.085){
+ for(let i=1;i<vertices.length-1;i++)facet(g,[vertices[0],vertices[i],vertices[i+1]],col,mat);
+ const under=vertices.map(([x,y,z])=>[x,y,z-d]);
+ for(let i=1;i<under.length-1;i++)facet(g,[under[i+1],under[i],under[0]],shade(col,-.11),mat);
+ for(let i=0;i<vertices.length;i++){
+  const j=(i+1)%vertices.length;
+  facet(g,[vertices[i],under[i],under[j],vertices[j]],shade(col,i%2?-.18:-.08),mat)
+ }
+}
+function mailEmboss(g,x,y,z,sign=1,scale=.52){
+ const ornament=group(g,x,y,z);ornament.scale.set(sign*scale,scale,1);
+ line(ornament,path('M0 0 Q.46 .34 .84 .55 Q1.14 .7 1.45 1.11',15),.040,'#b99b73',.023,.025,mat);
+ for(let i=0;i<5;i++){
+  const q=i/4,u=.12+q*1.18,v=.095+q*.81;
+  for(let sign of [-1,1]){
+   const a=sign*.77-1.08;
+   almond(ornament,u+sign*.059,v+sign*.085,.065,.19,a,i%2?'#f8edd4':'#eddcb9',.076,.06)
+  }
+ }
+ dot(ornament,1.47,1.14,.049,.049,'#e2bd7c',.095,.04,mat,12)
+}
+function letter(){
+ lights('#ffe8c9','#cedce7','#918f9b',.89);key.position.set(-10,14,7);
+ book('#dbceb8','#1d4054');
+ letterBackdrop();
+ const mail=leaf(root,0,.146,.978,.209,-.036,.681);
+ const cream='#fff4db',edge='#b79a72',red='#a64a42',gold='#c9a36a';
+ bar(mail,0,0,8.324,5.361,'#9a5c4a',0,.23);
+ bar(mail,0,.064,8.204,5.226,'#d9c3a3',.05,.113);
+ // Real nested lining, flaps with raised creases and cut-card edges.
+ bar(mail,0,.1,8.016,5.09,red,.078,.07);
+ const flap=group(mail,0,5.361,.037);
+ const fp=[[-4.162,0,.126],[0,-3.377,.246],[4.162,0,.126]];
+ mailFacet(flap,fp,'#dfc6a8',.115);
+ mailFacet(flap,[[ -3.94,-.065,.155],[0,-3.16,.268],[3.94,-.065,.155]],'#f2dfc4',.055);
+ stroke(flap,-3.86,-.075,-.105,-3.057,.025,gold,.268,.009,lit);
+ stroke(flap,.105,-3.057,3.86,-.075,.025,gold,.268,.009,lit);
+ mailEmboss(flap,-3.58,-.38,.197,1,.52);
+ mailEmboss(flap,3.58,-.38,.197,-1,.52);
+ const blank=group(mail,0,.369,.177);
+ bar(blank,0,0,7.182,4.76,'#d8c19b',.018,.085);
+ bar(blank,0,.043,7.09,4.68,cream,.062,.07);
+ for(let sign of [-1,1])stroke(blank,sign*3.25,.22,sign*3.25,4.48,.025,gold,.083,.012,mat);
+ let half=group(blank,0,4.756,0);
+ bar(half,0,0,7.182,4.77,'#d8c19b',.031,.08);
+ bar(half,0,.043,7.09,4.66,cream,.078,.065);
+ for(let sign of [-1,1])stroke(half,sign*3.25,.22,sign*3.25,4.49,.025,gold,.108,.01,mat);
+ mailFacet(mail,[[-4.162,0,.229],[-4.162,5.29,.225],[0,2.002,.390]],'#e7d2b7',.10);
+ mailFacet(mail,[[0,2.002,.390],[4.162,5.29,.225],[4.162,0,.229]],'#dfc7a8',.10);
+ mailFacet(mail,[[-4.162,0,.269],[0,3.241,.416],[4.162,0,.269]],'#f0dabb',.09);
+ stroke(mail,-3.98,.11,0,3.085,.028,gold,.42,.018,lit);
+ stroke(mail,0,3.085,3.98,.11,.028,gold,.42,.018,lit);
+ mailEmboss(mail,-3.76,.22,.325,1,.68);
+ mailEmboss(mail,3.76,.22,.325,-1,.68);
+ let seal=group(flap,0,-2.79,.28);
+ const wax=seq(44,i=>{const a=i*tau/44,r=.72+.019*sin(i*2.41)+.011*cos(i*1.33);return [r*cos(a),r*sin(a)]});
+ cut(seal,wax,'#702927',0,.18,mat);
+ dot(seal,0,0,.626,.604,'#aa3934',.086,.128,mat,36);
+ dot(seal,0,0,.548,.532,'#c45042',.161,.092,mat,36);
+ line(seal,seq(45,i=>[.515*cos(i*tau/44),.498*sin(i*tau/44)]),.018,'#e48f70',.187,.011,mat);
+ for(let i=0;i<5;i++){
+  let a=i*tau/5;almond(seal,.193*sin(a),.193*cos(a),.121,.201,-a,'#f1c482',.206,.057)
+ }
+ dot(seal,0,0,.077,.077,'#ffe3a4',.239,.041);
  let bunch=leaf(root,2.412,.163,2.52,.631,.029);
  let flowers=bouquet(bunch);flowers.rotation.z=-.296;
  const bud=leaf(root,-3.712,.112,.551,.431,.24);
  for(let i=0;i<3;i++){let a=.35+i*.214;stroke(bud,0,0,-a*2,2+a,.044,'#637345',.015*i,.014);
- for(let j=1;j<=7;j++)almond(bud,-a*2*j/7,(2+a)*j/7,.184,.372,a+(j%2?-.61:.675),pick(['#78914c','#a1a457','#637744']),.096+j*.01,.041)}
+ for(let j=1;j<=7;j++)almond(bud,-a*2*j/7,(2+a)*j/7,.184,.372,a+(j%2?-.61+.0:.675),pick(['#78914c','#a1a457','#637744']),.096+j*.01,.041)}
  animate.push((t,a)=>{
   const peel=smooth(a/.23),lift=smooth((a-.134)/.365);
   seal.rotation.z=-.34*peel;seal.rotation.x=-peel*1.19;
-  seal.position.z=.219+.36*peel;seal.position.x=-.49*peel;
+  seal.position.z=.28+.36*peel;seal.position.x=-.49*peel;
   seal.position.y=-2.79+.59*peel;seal.scale.setScalar(1-.995*smooth((a-.17)/.145));
   flap.position.z=.413-.382*lift;
   flap.rotation.x=-PI*lift;seal.visible=a<.32;
@@ -2424,7 +2521,355 @@ function snowMark(parent,x,y,z,r){
  dot(g,0,0,.103,.103,'#ffeab0',.026,.019,lit,12)
  return g
 }
+// Two original hand-cut landmark miniatures, anchored at floor y=0. Reused by the last page.
+function winterUIBE(parent){
+ const g=group(parent),rr=rng(2974);
+ const white='#dbcbb4',trim='#e6d9bf',brick='#9d574d',maroon='#783e39',glass='#34596c',amber='#f6ce8c';
+ const back=group(g,0,.015,-.48);
+ // The Chengxin Building seen from the actual open south entrance: ivory slab, red centre,
+ // two vertical blue window strips, top central shallow arch and podium.
+ box(back,.03,0,-.16,3.31,3.19,.54,white);
+ box(back,.03,0,.07,1.91,3.06,.09,'#a27665');
+ for(let side of [-1,1]){
+  box(back,.03+side*1.355,0,.075,.61,3.25,.14,trim);
+  box(back,.03+side*.985,.19,.11,.136,2.91,.07,glass);
+  bar(back,.03+side*1.355,2.91,.26,.23,'#74818a',.163,.015);
+  cut(back,path('M'+(.03+side*1.355-.135)+' 3.03 Q'+(.03+side*1.355)+' 3.18 '+(.03+side*1.355+.135)+' 3.03 L'+(.03+side*1.355+.135)+' 2.96 L'+(.03+side*1.355-.135)+' 2.96 Z',8),'#f6e5bb',.19,.012);
+ }
+ box(back,.03,2.986,.07,1.12,.31,.17,white);
+ cut(back,path('M-.40 3.02 Q.03 3.30 .46 3.02 Z',12),'#537883',.178,.014);
+ dot(back,.03,3.122,.075,.075,'#d8bd78',.195,.023,lit,22);
+ for(let c=0;c<11;c++){
+  const x=.03+(c-5)*.244;
+  for(let j=0;j<9;j++){
+   let y=.42+j*.267, ww=.126;
+   if(Math.abs(x)>.88&&Math.abs(x)<1.13)continue;
+   bar(back,x,y,ww+.025,.184,'#a78c77',.151,.017);
+   bar(back,x,y+.022,ww,.143,(rr()<.39?amber:'#2b465a'),.179,.011,lit);
+   if(rr()>.55)stroke(back,x,y+.025,x,y+.164,.012,'#af9278',.192,.005);
+  }
+  if(Math.abs(x)<.88)bar(back,x+.117,.42,.033,2.37,'#bd9b86',.203,.018);
+ }
+ box(back,.02,0,.11,4.2,.48,.58,'#bcaa8e');
+ for(let i=0;i<18;i++){
+  const x=-1.98+i*.233;bar(back,x,.11,.132,.24,i%3?'#31495a':'#e3b472',.427,.012,lit);
+ }
+ box(back,.01,.45,.16,4.23,.092,.57,'#efe5d2');
+ // The brick residential/academic elevation at the right of the gate, not a pagoda.
+ const east=group(g,1.81,0,-.16);
+ box(east,.2,.0,.10,1.37,2.56,.77,brick);
+ box(east,.2,2.51,.10,1.43,.095,.81,'#e7d4b9');
+ for(let j=0;j<7;j++){
+  for(let i=0;i<4;i++){
+   let x=-.29+i*.32,y=.28+j*.303;
+   bar(east,x,y,.185,.222,trim,.506,.018);
+   bar(east,x,y+.024,.144,.187,rr()<.30?'#f5be79':glass,.528,.01,lit);
+   stroke(east,x,y+.02,x,y+.207,.016,'#c5ab97',.541,.009);
+  }
+  bar(east,.2,.23+j*.303,1.40,.029,'#76443f',.498,.007);
+ }
+ bar(east,.78,.05,.09,2.37,'#d9c5b0',.526,.012);
+ box(east,.2,2.60,.10,1.46,.055,.84,'#f0e9de');
+ // Red-brick gate monument at left; stylised brass roundel only, no letters.
+ const sign=group(g,-2.11,0,.39);
+ box(sign,0,.015,0,.6,1.56,.34,maroon);
+ for(let j=0;j<11;j++){
+  bar(sign,0,.07+j*.132,.61,.025,'#b47b65',.176,.005);
+  for(let i=0;i<2;i++)stroke(sign,-.27+i*.28+(j%2?.076:0),.073+j*.132,-.27+i*.28+(j%2?.076:0),.18+j*.132,.017,'#966153',.181,.007);
+ }
+ box(sign,0,.07,.06,.66,.075,.34,'#8c4f43');
+ box(sign,0,1.56,0,.67,.079,.4,'#cbb59f');
+ box(sign,0,1.64,0,.67,.035,.40,'#f6eee3');
+ dot(sign,0,1.30,.169,.17,'#c9ae7c',.193,.039,mat,28);
+ dot(sign,0,1.30,.137,.139,'#6b91a0',.237,.018,mat,27);
+ for(let j=0;j<6;j++){let a=j*tau/6;stroke(sign,.055*cos(a),1.30+.055*sin(a),.098*cos(a),1.30+.098*sin(a),.018,'#ead8ad',.26,.006,lit)}
+ // Street-facing security kiosk and the retractable steel gate.
+ const kiosk=group(g,1.71,.02,.63);
+ box(kiosk,.25,0,0,.99,.77,.45,'#8c4f44');
+ box(kiosk,.25,.77,0,1.08,.071,.51,'#a88b71');
+ box(kiosk,.25,.842,0,1.10,.026,.52,'#efe8dc');
+ bar(kiosk,.16,.24,.60,.39,'#283e50',.233,.016);
+ bar(kiosk,.16,.263,.53,.33,'#bba06d',.253,.01,lit);
+ stroke(kiosk,.16,.25,.16,.625,.037,'#684b3b',.272,.014);
+ for(let i=0;i<16;i++){
+  let x=-1.74+i*.18;
+  stroke(g,x,.09,x+.18,.44,.025,'#b0a8a1',.845,.015);
+  stroke(g,x,.44,x+.18,.09,.022,'#84919c',.855,.014);
+ }
+ stroke(g,-1.75,.05,1.20,.05,.046,'#9babae',.858,.018);
+ stroke(g,-1.75,.47,1.20,.47,.038,'#c9c7b8',.854,.018);
+ for(const x of [-1.73,1.2]){box(g,x,0,.78,.092,.52,.1,'#7b8383');dot(g,x,.55,.072,.046,'#cfb783',.848,.015,lit,12)}
+ // Bare paper winter boughs are silhouette relief in front of the facade.
+ const tree=group(g,-1.56,0,.41);
+ function twig(x,y,u,v,w,n){
+  stroke(tree,x,y,u,v,w,'#526477',.03+n*.016,.043,mat,w*.66);
+  stroke(tree,x,y,u,v,w*.23,'#d9e2df',.075+n*.016,.009,mat,w*.13);
+  if(n>0){const a=Math.atan2(v-y,u-x),l=Math.hypot(u-x,v-y)*.58;
+   for(let q of [-1,1]){let b=a+q*(.34+rr()*.35);twig(u,v,u+l*cos(b),v+l*sin(b),w*.60,n-1)}}
+ }
+ twig(0,0,.17,1.38,.093,3);
+ // A few broad snow shelves on actual ground, never a source photograph.
+ for(let i=0;i<15;i++)dot(g,-2.69+i*.363,.026,.21,.046,i%2?'#e5e8df':'#c4d4d8',.77+rr()*.06,.026,mat,12);
+ return g
+}
+function winterSophia(parent){
+ const g=group(parent),rr=rng(1627);
+ const brick='#a95c4e',red='#8e4b43',dark='#6d3836',ochre='#d6a570',cream='#edc995',green='#315e57',teal='#43766c',gold='#e7c580';
+ // Thick inset arches with stacked brick courses and amber interior relief.
+ function arch(g,x,y,w,h,z,glow=true){
+  const outline=(ww,hh)=>path('M'+(x-ww/2)+' '+y+' L'+(x-ww/2)+' '+(y+hh-ww*.49)+' Q'+x+' '+(y+hh+ww*.28)+' '+(x+ww/2)+' '+(y+hh-ww*.49)+' L'+(x+ww/2)+' '+y+' Z',12);
+  cut(g,outline(w+.085,h+.048),dark,z,.04);
+  cut(g,outline(w+.044,h+.025),ochre,z+.018,.026);
+  cut(g,outline(w,h),glow?'#e1aa60':'#553e3c',z+.043,.026,glow?lit:mat);
+  const v=glow?'#ffe2a0':'#926d62';
+  stroke(g,x,y+.055,x,y+h-.14,.024,v,z+.061,.011,lit);
+  stroke(g,x-w*.42,y+h*.43,x+w*.42,y+h*.43,.021,'#896241',z+.063,.012);
+  return
+ }
+ function cross(g,x,y,z,s=1){
+  stroke(g,x,y,x,y+.34*s,.042*s,gold,z+.009,.028,lit);
+  stroke(g,x-.11*s,y+.212*s,x+.11*s,y+.212*s,.042*s,gold,z+.015,.028,lit);
+  dot(g,x,y+.357*s,.030*s,.030*s,'#fff0b2',z+.025,.018,lit,10)
+ }
+ function roof(g,x,y,z,baseR,height,n=12){
+  // Faceted deep-green tent with snow on its ridges and warm finial.
+  spindle(g,x,y,z,baseR,baseR*.68,height*.40,[green,teal,'#244c4d'],n,mat);
+  spindle(g,x,y+height*.40,z,baseR*.68,baseR*.15,height*.51,[green,'#254e51',teal],n,mat);
+  spindle(g,x,y+height*.91,z,baseR*.15,baseR*.04,height*.09,gold,n,mat);
+  for(let j=0;j<n;j+=2){
+   let a=j*tau/n+PI/n;
+   let p=[x+baseR*sin(a),y,z+baseR*cos(a)],q=[x+baseR*.68*sin(a),y+height*.40,z+baseR*.68*cos(a)],r=[x+baseR*.15*sin(a),y+height*.91,z+baseR*.15*cos(a)];
+   // Thin cold crests on edges preserve the shaped green roof.
+   facet(g,[p,q,[q[0]+.017,q[1],q[2]+.014],[p[0]+.018,p[1],p[2]+.017]],'#afc1be');
+   facet(g,[q,r,[r[0]+.012,r[1],r[2]+.010],[q[0]+.017,q[1],q[2]+.014]],'#bfceca')
+  }
+  dot(g,x,y+height,.055,.072,gold,z+.02,.055,lit,14);cross(g,x,y+height+.04,z+.04,.75)
+ }
+ function cornice(g,x,y,z,w,d=.8){
+  box(g,x,y,z,w,.09,d,ochre);
+  box(g,x,y+.083,z,w-.06,.05,d+.016,'#edcfaa');
+  for(let j=0;j<Math.floor(w/.145);j++)bar(g,x-w*.46+j*.145,y-.055,.075,.09,red,z+d/2+.012,.016)
+ }
+ // Cruciform red-brick mass with actual layered sides, faceted drum and secondary transepts.
+ box(g,-.15,0,-.12,3.24,1.78,1.06,red);
+ box(g,-.94,.07,.14,1.69,1.40,1.12,brick);
+ box(g,1.39,.06,-.02,1.25,1.37,1.1,red);
+ for(let j=0;j<5;j++){
+  let y=.10+j*.31;
+  stroke(g,-1.83,y,1.99,y,.022,'#88483f',.53,.013);
+ }
+ for(let [x,z,y] of [[-1.37,.72,.38],[-.92,.72,.39],[-.46,.72,.40],[1.39,.56,.35],[1.80,.56,.35]]){
+  arch(g,x,y,.31,.72,z);bar(g,x-.23,.08,.073,1.22,'#d29569',z-.015,.040);
+ }
+ cornice(g,-.92,1.45,.14,1.75,1.14);cornice(g,1.40,1.41,-.02,1.30,1.16);
+ // Side chapels: the lower tent domes around the principal onion.
+ roof(g,-1.43,1.55,-.12,.48,.79,8);
+ roof(g,1.63,1.51,-.11,.47,.70,8);
+ roof(g,-.85,1.86,-.69,.46,.77,8);
+ // Main elevated octagonal drum of red brick, bordered by amber vertical arched windows.
+ const domeX=-.46,domeZ=-.42;
+ spindle(g,domeX,1.66,domeZ,.99,.94,.22,'#ba7557',16,mat);
+ spindle(g,domeX,1.88,domeZ,.92,.88,1.14,[brick,red,'#b87356','#9a5347'],16,mat);
+ spindle(g,domeX,3.02,domeZ,.93,.96,.11,cream,16,mat);
+ spindle(g,domeX,3.13,domeZ,.97,1.03,.10,'#b57957',16,mat);
+ for(let i=0;i<7;i++){
+  let a=(i-3)*PI/8, w=group(g,domeX+.904*sin(a),0,domeZ+.904*cos(a));
+  w.rotation.y=a;
+  arch(w,0,2.10,.204,.75,.023);
+  bar(w,-.17,1.94,.056,1.06,'#d08d64',.034,.025);
+  bar(w,.17,1.94,.056,1.06,'#d08d64',.034,.025);
+  dot(w,0,2.94,.043,.04,'#e4b77e',.041,.020,lit,9);
+ }
+ // The distinctive large smooth onion dome; real 3-D rotational panels taper to a golden cross.
+ const profile=[[0,1.02],[.14,1.14],[.38,1.17],[.64,1.05],[.86,.88],[1.08,.62],[1.29,.36],[1.45,.16],[1.55,.095]];
+ const domeY=3.22;
+ for(let i=0;i<profile.length-1;i++){
+  const [u,r]=profile[i],[v,s]=profile[i+1];
+  spindle(g,domeX,domeY+u,domeZ,r,s,v-u,[green,'#3a6b60','#49776c','#2d514f'],28,mat);
+ }
+ // Snow crests / embossed copper panel seams follow the actual 3-D dome rather than a flat circle.
+ for(let k=0;k<28;k+=2){
+  let a=k*tau/28+PI/28;
+  for(let j=1;j<profile.length-1;j++){
+   let [u,r]=profile[j],[v,s]=profile[j+1],b=a+.018;
+   let A=[domeX+(r+.012)*sin(a),domeY+u,domeZ+(r+.012)*cos(a)],B=[domeX+(s+.012)*sin(a),domeY+v,domeZ+(s+.012)*cos(a)];
+   facet(g,[A,B,[domeX+(s+.012)*sin(b),domeY+v,domeZ+(s+.012)*cos(b)],[domeX+(r+.012)*sin(b),domeY+u,domeZ+(r+.012)*cos(b)]],j>4?'#b6c9c4':'#66938a');
+  }
+ }
+ spindle(g,domeX,4.76,domeZ,.085,.045,.19,gold,12);
+ dot(g,domeX,4.97,.097,.096,gold,domeZ+.13,.055,lit,20);
+ cross(g,domeX,5.04,domeZ+.18,1.0);
+ // The front bell tower and its steep green tent. Its elaborate portal is visibly recessed.
+ const bell=group(g,.70,0,.56);
+ box(bell,0,0,0,1.58,2.04,.76,brick);
+ for(let sign of [-1,1]){
+  box(bell,sign*.67,0,.04,.20,2.10,.83,'#a45a47');
+  bar(bell,sign*.68,.12,.077,1.89,'#c48b62',.471,.029);
+  arch(bell,sign*.47,1.18,.25,.67,.415);
+ }
+ // Gold radiating layered portal arches in front of the deeper, dark doorway.
+ arch(bell,0,.14,.98,1.13,.415,false);
+ arch(bell,0,.17,.77,.98,.462,false);
+ arch(bell,0,.18,.55,.86,.507,true);
+ dot(bell,0,1.42,.12,.12,'#c3a078',.531,.027,mat,26);
+ dot(bell,0,1.42,.08,.08,'#46656a',.563,.015,lit,24);
+ cornice(bell,0,2.00,0,1.68,.88);
+ box(bell,0,2.14,-.03,1.02,.83,.71,red);
+ arch(bell,0,2.24,.47,.66,.365);
+ for(let sign of [-1,1])bar(bell,sign*.39,2.15,.091,.85,'#c98d64',.357,.025);
+ cornice(bell,0,2.98,-.03,1.12,.80);
+ roof(bell,0,3.11,-.04,.49,1.12,8);
+ // Snow on ledges and shallow stairs leading to the front portal.
+ for(let q=0;q<3;q++)box(g,.70,.022+q*.051,.84-q*.053,1.50-q*.18,.052,.38+q*.004,q%2?'#e2dbd0':'#b3b4ae');
+ for(let i=0;i<13;i++)dot(g,-2.02+i*.333,.035,.19,.041,i%2?'#e1e5e1':'#b5cad0',.76+rr()*.16,.031,mat,12);
+ return g
+}
+// Winter-night double-city shadowbox: the city is a floating paper landscape, not a volume cover.
+function makeWinterGate(){
+ lights('#ffe1bd','#a3c9ec','#637b9d',.80);key.position.set(-6,11,8);
+ const stage=group(root,0,0,0),skyField=group(root),rr=rng(2831);
+ const gold='#ecbf73',warm='#fff0c6',navy='#182c48';
+ // A tessellated blue-ink cardstock night field. Real paper texture is lit through
+ // carefully chosen vertices rather than introducing an image or changing global scene state.
+ const backdrop=new T.PlaneGeometry(44,37,36,32),bpos=backdrop.attributes.position,cols=[];
+ const c0=new T.Color('#111b34'),c1=new T.Color('#355775'),c2=new T.Color('#495f72'),temp=new T.Color();
+ for(let i=0;i<bpos.count;i++){
+  let x=bpos.getX(i),y=bpos.getY(i),k=Math.exp(-((x/6.25)**2+((y+.20)/8.2)**2)),j=.33*Math.exp(-(((x-1.7)/5.3)**2+((y-1.3)/6.2)**2));
+  temp.copy(c0).lerp(c1,k*.86).lerp(c2,j);cols.push(temp.r,temp.g,temp.b)
+ }
+ backdrop.setAttribute('color',new T.Float32BufferAttribute(cols,3));
+ const matte=new T.Mesh(backdrop,lit);matte.position.z=-7.1;skyField.add(matte);
+ let violet=haze(skyField,-3.25,2.1,-6.0,14,14,'#9bb5f5',.09);
+ let aurora=haze(skyField,3.3,-3.2,-6.1,18,14,'#61a0bc',.13);
+ // Curved paper edges, a faint astronomical orbit behind the two dioramas.
+ const orbit=group(stage,0,0,-1.85);
+ for(let layer=0;layer<2;layer++){
+  let pts=seq(95,j=>{let a=(.20+j*5.69/94),x=(3.69+layer*.27)*cos(a),y=(5.77+layer*.25)*sin(a);return [x*.965-y*.104,y*.982+x*.14]});
+  line(orbit,pts,layer?.014:.031,layer?'#345b72':'#717d73',-.15+layer*.025,.019,lit);
+ }
+ const orbitWide=group(stage,0,0,-1.85);
+ line(orbitWide,seq(96,i=>{let a=.13+i*5.93/95;return[5.98*cos(a),3.23*sin(a)]}),.029,'#717d73',-.12,.019,lit);
+ line(orbitWide,seq(96,i=>{let a=.01+i*4.90/95;return[6.20*cos(a),3.42*sin(a)]}),.013,'#345b72',-.09,.013,lit);
+ for(let i=0;i<94;i++){
+  let x=(rr()-.5)*27,y=(rr()-.5)*23,sz=.018+rr()*.028;
+  if(i%19===0)shimmer(skyField,x,y,sz*2.3,i%2?'#b9cddb':'#e6d5ae',-3.8);
+  else dot(skyField,x,y,sz,sz,i%5===0?'#e7d4ad':'#a8c4de',-4.2-rr(),0,lit,7)
+ }
+ // Irregular oval islands have sculpted, physically thick snow cross-sections and top surfaces.
+ function island(parent,w,d){
+  const n=44,rad=seq(n,i=>1+rr()*.022* cos(i*.72));
+  const p=(i,y,m=1)=>{let a=i*tau/n;return [w*.5*rad[i%n]*cos(a)*m,y,d*.5*rad[i%n]*sin(a)*m]};
+  const layers=[[-.60,.91,'#233c56'],[-.47,.98,'#2f5270'],[-.36,1,'#d2ac73'],[-.30,.998,'#90a4b4'],[-.19,1.01,'#c1ccd0'],[-.045,.995,'#e7e9e2']];
+  for(let j=0;j<layers.length-1;j++){
+   let a=layers[j],b=layers[j+1];
+   for(let i=0;i<n;i++){let k=(i+1)%n;
+    facet(parent,[p(i,a[0],a[1]),p(k,a[0],a[1]),p(k,b[0],b[1]),p(i,b[0],b[1])],i%5===0?shade(a[2],-.06):a[2])}
+  }
+  for(let i=0;i<n;i++)facet(parent,[[0,-.041,0],p(i,-.045,.995),p((i+1)%n,-.045,.995)],i%3?'#e6e9e5':'#d3dee1');
+  const rim=group(parent,0,-.13,0);rim.rotation.x=-PI/2;
+  // A tiny speckled bevel on the snow like folded thick cardstock.
+  for(let i=0;i<26;i++){const a=rr()*tau,r=.88+rr()*.10;
+   dot(rim,w*.5*r*cos(a),d*.5*r*sin(a),.050+rr()*.13,.025+rr()*.055,'#edf1ea',.10,.028,mat,9)
+  }
+ }
+ const beijing=group(stage),harbin=group(stage);
+ island(beijing,5.95,2.62);
+ island(harbin,5.05,2.65);
+ // Broad soft light leaks behind the two tangible paper snowbanks, giving their edge relief room.
+ const glB=haze(beijing,0,1.04,-1.58,6.5,5.4,'#a7bfdf',.21);
+ const glH=haze(harbin,.0,2.32,-1.62,6.3,6.1,'#d59a6d',.20);
+ // Frosted little trees behind buildings ground the two islands in winter.
+ function pine(g,x,y,z,h){
+  const tree=group(g,x,y,z);
+  box(tree,0,0,0,.076,h*.32,.073,'#705950');
+  for(let j=0;j<3;j++){
+   const b=h*(.13+j*.20),w=h*(.40-j*.073);
+   const points=[[-w,b],[0,b+h*.55],[w,b], [w*.49,b-.037],[-w*.52,b-.035]];
+   cut(tree,points,j===2?'#49716f':'#365a63',.05+j*.03,.076);
+   cut(tree,[[-w*.92,b+.03],[0,b+h*.55],[w*.89,b+.03],[w*.43,b+.07],[0,b+h*.40],[-w*.44,b+.08]],'#d2ddde',.09+j*.03,.035)
+  }
+ }
+ for(const [x,z,h] of [[-2.77,-.35,.97],[2.72,-.40,1.01],[-2.50,-.59,1.12]])pine(beijing,x,0,z,h);
+ for(const [x,z,h] of [[-2.31,-.44,1.14],[2.21,-.43,1.24],[2.40,-.20,.97]])pine(harbin,x,0,z,h);
+ winterUIBE(beijing);winterSophia(harbin);
+ // Golden path in foreground, with two separately moving dots converging in the celebration.
+ function pathPoint(land,u){
+  const P=land?[[-.67,-2.10],[.53,-2.30],[-.49,-.98],[.77,-.89]]:[[1.19,-4.35],[3.44,-1.85],[-3.20,-.10],[-1.07,.26]];
+  let v=1-u;return [v*v*v*P[0][0]+3*v*v*u*P[1][0]+3*v*u*u*P[2][0]+u*u*u*P[3][0],v*v*v*P[0][1]+3*v*v*u*P[1][1]+3*v*u*u*P[2][1]+u*u*u*P[3][1]]
+ }
+ function route(land){
+  const g=group(stage,0,0,1.31),points=seq(75,j=>pathPoint(land,j/74));
+  line(g,points,.156,'#6a644e',-.095,.02,mat);
+  line(g,points,.075,'#a78853',-.055,.025,mat);
+  line(g,points,.039,gold,.019,.015,lit);
+  line(g,points,.016,warm,.051,0,glowMat);
+  for(let j=1;j<17;j++){
+   let [x,y]=pathPoint(land,j/17);
+   dot(g,x,y,.033,.033,'#fff4c8',.061,.007,lit,10);
+  }
+  for(let u of [0,1]){
+   const [x,y]=pathPoint(land,u);let p=group(g,x,y,.07);
+   dot(p,0,0,.142,.142,'#846b4f',0,.037,mat,30);
+   dot(p,0,0,.10,.10,'#fee5a9',.038,.020,lit,24);shimmer(p,0,0,.16,'#fff7d4',.059);
+   haze(p,0,0,.018,.94,.94,'#f7b869',.40)
+  }
+  return g
+ }
+ const portraitRoute=route(false),landRoute=route(true);
+ const pulseA=group(stage),pulseB=group(stage);
+ for(let pulse of [pulseA,pulseB]){
+  dot(pulse,0,0,.119,.119,gold,0,.041,lit,24);
+  dot(pulse,0,0,.075,.075,'#fff8da',.043,.020,glowMat,14);
+  haze(pulse,0,0,.016,1.16,1.16,'#f2bc71',.58);
+ }
+ const convergence=group(stage);haze(convergence,0,0,0,2.85,2.85,'#ffe0ad',.75);
+ const flash=group(convergence,0,0,.04);
+ for(let i=0;i<6;i++){
+  const a=i*tau/6;
+  stroke(flash,.16*cos(a),.16*sin(a),.82*cos(a),.82*sin(a),.049,'#ffeece',.011,.01,lit,.005);
+  shimmer(flash,cos(a)*.92,sin(a)*.92,.067,gold,.02)
+ }
+ dot(flash,0,0,.12,.12,'#fff8da',.025,.02,glowMat,18);
+ const gate=group(stage);dot(gate,0,0,.29,.29,'#9f3940',0,.104,mat,34);
+ dot(gate,0,0,.243,.243,'#c25951',.052,.071,mat,32);
+ dot(gate,0,0,.207,.207,'#772e39',.102,.018,mat,32);
+ snowMark(gate,0,0,.147,.165);
+ for(let sign of [-1,1])cut(gate,[[sign*.19,-.07],[sign*.40,-.32],[sign*.35,-.65],[sign*.14,-.51]],'#af3946',.075,.049);
+ const largeFlake=group(stage);
+ snowMark(largeFlake,0,0,0,.80);largeFlake.scale.setScalar(.63);
+ const faintFlake=group(stage);
+ snowMark(faintFlake,0,0,0,.67);faintFlake.scale.setScalar(.66);
+ return (t,loose,opening)=>{
+  const landscape=W/H>=1.2,sw=reduced?0:sin(t*.72),waitPhase=document.body.dataset.phase,celebrate=waitPhase==='celebrate',ready=waitPhase==='ready'||waitPhase==='opening';
+  const bp=landscape?[-3.15,-2.06,0,.74]:[-1.20,-4.42,0,.89];
+  const hp=landscape?[2.98,-2.03,0,.77]:[1.13,.33,-.13,.85];
+  beijing.position.set(bp[0],bp[1],bp[2]);beijing.scale.setScalar(bp[3]);beijing.rotation.set(.01,-.19-.022*sw,.005);
+  harbin.position.set(hp[0],hp[1],hp[2]);harbin.scale.setScalar(hp[3]);harbin.rotation.set(.014,.18+.016*sw,-.004);
+  portraitRoute.visible=!landscape;landRoute.visible=landscape;orbit.visible=!landscape;orbitWide.visible=landscape;
+  const timePulse=reduced?.20:((t*.22)%1);
+  let f=celebrate?smooth(clamp(bloomTime/.7))*.5+(1-smooth(clamp(bloomTime/.7)))*timePulse:timePulse;
+  let q=celebrate?1-f:(1-timePulse);
+  if(ready){f=.23;q=.77}
+  for(const [pulse,u] of [[pulseA,f],[pulseB,q]]){let [x,y]=pathPoint(landscape,u);pulse.position.set(x,y,1.48);pulse.visible=!ready&&!reduced}
+  const [gx,gy]=pathPoint(landscape,.5);convergence.position.set(gx,gy,1.52);
+  convergence.visible=celebrate&&!reduced&&bloomTime<1.8;
+  convergence.scale.setScalar(.24+1.52*smooth(clamp(bloomTime/.58)));
+  gate.position.set(gx,gy,1.51);gate.visible=ready&&loose<.98;gate.rotation.z=-.1+loose*.7;gate.scale.setScalar((1-.92*loose)*(.95+.02*sw));
+  largeFlake.position.set(landscape?-1.1:-3.46,landscape?2.82:3.84,-1.0);
+  faintFlake.position.set(landscape?1.8:3.47,landscape?-3.44:-3.48,-.8);
+  largeFlake.rotation.z=.11*sw;faintFlake.rotation.z=-.08*sw;
+  skyField.position.set(.18*sw,0,0);
+  // The path becomes a camera lead into Harbin after opening. Existing cover state/clock unchanged.
+  const push=opening;
+  stage.scale.setScalar(1+push*1.46);
+  stage.position.set(-push*hp[0]*1.6,-push*(hp[1]+2.24)*1.45,push*3.7);
+  stage.rotation.set(.168-push*.035,.021*sw,.01*push);
+  camera.fov=360/PI*Math.atan(max(landscape?10.2:16.3,(landscape?15.2:9.48)*H/W)/60);
+  camera.aspect=W/H;camera.position.set(0,0,30);camera.lookAt(0,0,0);camera.updateProjectionMatrix()
+ }
+}
 function makeCover(ending=false){
+ if(!ending)return makeWinterGate();
  lights('#ffdfbf','#e3e8ff','#c3ddff',.8);
  key.position.set(-6,10,11);
  const volume=group(root,0,0,0),hinge=group(volume,-3.53,0,.09),front=group(hinge,3.53);
@@ -2659,7 +3104,7 @@ const readingRelief=(()=>{
   folio.position.set(rect.left+rect.width/2-wc.left-screenW/2,screenH/2-(rect.top+rect.height/2-wc.top),0);
   sc.add(folio);
   const size=min(1.25,max(.76,w/350)),left=-w/2,right=w/2,top=h/2,base=-h/2;
-  const bottomRoom=screenH-(rect.bottom-wc.top),drop=max(3,min(8.0,(bottomRoom-6)*.39));
+  const bottomRoom=screenH-(rect.bottom-wc.top),drop=max(3,min(10.0,(bottomRoom-5)*.45));
   const ivory=paperSheet({size:256,color:'#f8f5ee',fibres:1.05,mottle:.013,tooth:.018,grain:.012,seed:83});
   const fiber=new T.CanvasTexture(ivory);
   fiber.encoding=T.sRGBEncoding;fiber.wrapS=fiber.wrapT=T.RepeatWrapping;
@@ -2825,14 +3270,72 @@ const readingRelief=(()=>{
    }
   }
   sprig(-1);sprig(1);
-  // Tiny deckled corner accents in the margins are beveled relief, not image overlays.
-  for(let s of [-1,1]){
-   const x=s*w*.33,y=top-head*.56;
-   for(let i=0;i<4;i++){
-    const xx=x+s*(i*4.7)*size,yy=y+sin(i*.9)*5.3*size,rr=(1.6-i*.18)*size;
-    raisedShape([[xx,yy+rr],[xx+rr,yy],[xx,yy-rr],[xx-rr,yy]],i%2?pale2:foilLight,.70,.40);
-   }
+  // Two small, genuinely extruded city cameos in the stationery head.
+  // The open UIBE south gate and its pale Chengxin building, and the red-brick
+  // Sofia church with green onion dome and smaller towers. No labels or photographs.
+  const brick=material('#ba8c70',fiber),brickShadow=material('#98745c',fiber),
+   roofGreen=material('#7c9b8e',fiber),roofDark=material('#567f77',fiber),
+   winterStone=material('#f9e9cc',fiber),windowDark=material('#a6a9a0',fiber);
+  const scaleCity=min(w/360,head/72,1.24),landY=top-head*.83;
+  function vignette(x0){
+   const X=x=>x0+x*scaleCity,Y=y=>landY+y*scaleCity;
+   const outline=(pts,mat,z=.75,d=1.1)=>raisedShape(pts.map(([x,y])=>[X(x),Y(y)]),mat,z,d);
+   const block=(x,y,width,height,mat,z=.75,d=1.1)=>outline([[x-width/2,y],[x+width/2,y],[x+width/2,y+height],[x-width/2,y+height]],mat,z,d);
+   const rule=(pts,r,mat,z=1.65)=>ridge(pts.map(([x,y])=>[X(x),Y(y)]),r*scaleCity,mat,z);
+   const arch=(x,y,width,height,mat,z=2.45)=>outline([[x-width/2,y],[x+width/2,y],[x+width/2,y+height*.59],...seq(8,i=>{let a=i*PI/7;return[x+width/2*cos(a),y+height*.59+height*.41*sin(a)]}),[x-width/2,y]],mat,z,.50);
+   const onion=(x,y,width,height,z)=>outline([[x-width*.23,y],[x-width*.45,y+height*.19],[x-width*.5,y+height*.34],[x-width*.44,y+height*.49],[x-width*.30,y+height*.69],[x-width*.15,y+height*.85],[x,y+height], [x+width*.15,y+height*.85],[x+width*.3,y+height*.69],[x+width*.44,y+height*.49],[x+width*.5,y+height*.34],[x+width*.45,y+height*.19],[x+width*.23,y]],roofGreen,z,1.6);
+   return {X,Y,outline,block,rule,arch,onion}
   }
+  const cityOffset=min(w*.277,w/2-55*scaleCity);
+  {
+   const {block,outline,rule}=vignette(-cityOffset);
+   // Three strata: pale high-rise, recessed glass column, and the red-brick open entrance.
+   block(0,-1,49,2.2,pale2,.55,.85);
+   block(2,3,20,35,winterStone,1.3,1.8);
+   block(2,36,21.5,3.4,pale,2.2,1.2);
+   block(2,7,5.6,27,brickShadow,2.55,.65);
+   for(let side of [-1,1])for(let i=0;i<7;i++)block(2+side*6.1,7+i*3.75,4.6,1.35,windowDark,2.55,.46);
+   for(let i=0;i<6;i++)block(2,8+i*4.2,4.9,1.05,roofGreen,3.1,.48);
+   block(15.7,1,17,14,brick,2.0,1.35);
+   for(let i=0;i<3;i++)for(let j=0;j<2;j++)block(10.4+i*5.1,4+j*4,2.65,2.25,winterStone,3.5,.52);
+   block(-15.8,1,15.3,22.4,brick,3.15,1.48);
+   block(-15.8,22.2,15.8,1.4,brickShadow,3.85,.68);
+   block(-20.8,2,2.0,20.0,brickShadow,4.5,.47);
+   // Unlettered red slab / golden school emblem, open walk; no fabricated gatehouse.
+   outline(seq(20,i=>{const a=i*tau/20;return[-15.2+2.55*cos(a),19.05+2.55*sin(a)]}),foil,4.25,.65);
+   block(-15.8,5,6.5,1.2,foilLight,4.32,.46);
+   block(-15.8,9,6.5,1.2,foilLight,4.32,.46);
+   rule([[-23.7,2],[-7.7,2],[-2.0,1.2],[7.9,1.2],[23.7,2]],.5,foilLight,2.8)
+  }
+  {
+   const {block,outline,rule,arch,onion}=vignette(cityOffset);
+   block(0,-1,48,2.2,pale2,.55,.85);
+   block(0,2,31,19,brick,1.25,1.55);
+   block(0,14,22,8,brickShadow,2.1,1.5);
+   block(0,21,21,7.5,brick,2.2,1.55);
+   // Dome drum and its characteristic central dark-green onion crest.
+   block(0,26,16.3,4.3,roofDark,3.2,1.3);
+   onion(0,28,22,12.9,3.4);
+   rule([[0,41],[0,45.1]],.56,foil,5.2);
+   rule([[-2.1,43.1],[2.1,43.1]],.49,foil,5.2);
+   for(let s of [-1,1]){
+    block(s*16.7,1,9.6,16,brick,2.6,1.4);
+    outline([[s*16.7-5.7,17],[s*16.7,27.0],[s*16.7+5.7,17]],roofDark,3.65,1.55);
+    rule([[s*16.7,27],[s*16.7,30]],.39,foil,4.6);
+    rule([[s*16.7-1.35,28.8],[s*16.7+1.35,28.8]],.32,foil,4.6);
+    arch(s*16.7,6,4.4,7.3,winterStone,4.35);
+    arch(s*7.0,6,4.2,8.4,winterStone,3.5);
+    arch(s*6.0,18.4,3.2,6.4,roofDark,3.95)
+   }
+   arch(0,2.5,7.4,13.4,brickShadow,4.0);
+   arch(0,3.4,4,10.2,winterStone,4.7);
+   for(let i=0;i<3;i++)rule([[-11.2,6+i*4],[-12.4,6+i*4]],.29,foilLight,3.7);
+   rule([[-21.7,2],[21.7,2]],.45,foilLight,2.8)
+  }
+  // A delicate gilt route joins the two cameos below the central snow crystal.
+  const guideY=top-head*.84,spacing=r*1.35;
+  ridge([[-cityOffset+23*scaleCity,guideY],[-spacing-9*scaleCity,guideY+2.7*scaleCity],[-spacing,guideY+6.2*scaleCity]],.48,foilLight,1.18);
+  ridge([[cityOffset-22*scaleCity,guideY],[spacing+9*scaleCity,guideY+2.7*scaleCity],[spacing,guideY+6.2*scaleCity]],.48,foilLight,1.18);
  }
  function draw(){
   if(!active||reader.hidden)return false;
@@ -3093,7 +3596,7 @@ const pages=[
  ['两分钟后','回到雪人旁','M12 2v20M3.4 7l17.2 10M3.4 17l17.2-10M9 4l3 3 3-3M9 20l3-3 3 3M4 10l3-1-1-3M18 18l-1-3 3-1M4 14l3 1-1 3M18 6l-1 3 3 1','#152441','#677faa','#293954','#fff4d8',campus,29,2.95,10.25,15.9],
  ['点亮城堡','回到黄昏','M12 2c-.7 6-2 8.5-8 10 6 1.5 7.3 4 8 10 .7-6 2-8.5 8-10-6-1.5-7.3-4-8-10ZM20 1v6M17 4h6','#dac7c9','#fff0cc','#cba79d','#553738',castle,19,4.25,12.2,19.1],
  ['招招手','再招招手','M2 17c4-4 6 4 10 0s6 4 10 0M2 21c4-4 6 4 10 0s6 4 10 0M6 14C1 11 3 6 3 6c2 2 4 2 8 2-2-6 5-8 7-3l3 1-3 2c0 3-1 5-2 6','#adc5d1','#ffebc6','#dfc3ae','#354558',pond,42,2.15,11.1,16.3],
- ['拆开信封','合起信封','M2 5h20v14H2zM2 5l10 8L22 5M2 19l7-8M15 11l7 8','#f4d9b9','#fff6d7','#ddac85','#783f30',letter,22,3.43,11.56,16.75],
+ ['拆开信封','合起信封','M2 5h20v14H2zM2 5l10 8L22 5M2 19l7-8M15 11l7 8','#20394e','#536b7d','#293849','#ffe2a6',letter,22,4.10,12.25,16.75],
  ['再放一束烟花','再放一束烟花','M12 2v5m0 9v6M2 12h6m8 0h6M5 5l4 4m6 6l4 4M5 19l4-4m6-6l4-4','#13112d','#534e82','#1c2646','#fff4dc',harbin,17,4.46,11.67,19.8]
 ];
 let yaw=0,tilt=0,drag=null,actStart=0,raf=null,last=0,W=0,H=0,scale=1,ambient=true,forced=true;
@@ -3107,7 +3610,7 @@ function theme(){
 }
 function pose(){
  const p=pages[idx],land=W/H>=.8,small=land&&H<=550;
- let height=max(p[11]*(land?1.134:1.054),p[10]*H/W),turn=yaw+(idx===2?-.084:idx===0?.061:-.044),pitch=(p[8]+tilt)*PI/180;
+ let height=max(p[11]*(land?1.134:1.054),p[10]*H/W),turn=yaw+(idx===2?-.084:idx===0?.061:idx===4?-.095:-.044),pitch=(p[8]+tilt)*PI/180;
  let k=smooth(time/1.22),a=reduced?1:k;
  let focus=p[9]+(land?(small?-1.36:-1.01):-.12)+(idx===4?.597*action:idx===1?.13*action:idx===2?.32*action:idx===3?-.52*action:-.1*action);
  height*=1+(1-a)*.15-(idx===4?.103:idx===1?.052:idx===2?.064:idx===3?.08:.024)*action;
