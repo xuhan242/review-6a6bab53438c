@@ -19,6 +19,7 @@ button svg{height:24px;width:24px;fill:none;stroke:currentColor;stroke-width:1.5
 nav{position:absolute;bottom:calc(max(5%,20px) + env(safe-area-inset-bottom,0px)*.64);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;width:min(72%,370px)}
 nav button{border:1px solid var(--rule);border-radius:50%;background:var(--wash);box-shadow:0 2px 3px #4426080c,inset 0 1px 0 #ffffff30;transition:background .3s,transform .22s}
 nav svg{width:25px;height:25px}
+nav button:disabled{visibility:hidden;pointer-events:none}
 #err{position:absolute;inset:38% 12% auto;line-height:1.7;text-align:center;font-size:18px}
 #act{border-radius:50%;min-height:58px;min-width:58px;padding:0;background:var(--wash);box-shadow:0 4px 15px #32251e12,inset 0 1px 0 #ffffff55}
 #act svg{height:29px;width:29px;stroke-width:1.4}
@@ -55,7 +56,8 @@ body:not([data-cover]) #untie,body:not([data-phase="ready"]) #untie{display:none
 body[data-finishing] nav,body[data-finishing] #home,body[data-finishing] #replay{display:none}
 body[data-finale][data-winter-finale] #count{left:50%;top:12%;width:max-content;max-width:90vw;white-space:pre;text-align:center;font:300 clamp(20px,7vw,34px)/1.18 WinterLetter,Georgia,"Kaiti SC",STKaiti,serif;letter-spacing:.13em;text-indent:.13em;color:#ffe4b0;text-shadow:0 2px 7px #162b42,0 0 16px #eac98d55}
 @media(min-aspect-ratio:6/5){body[data-finale][data-winter-finale] #count{top:13%;font-size:min(6.8dvh,3.7vw)}}
-body[data-winter-finale] #untie .open-book,body:not([data-winter-finale]) #untie .replay-ending{display:none}
+body[data-winter-finale] #untie .enter-story,body:not([data-winter-finale]) #untie .replay-ending{display:none}
+body[data-winter-gate]:not([data-winter-finale]) #untie{left:50%;bottom:max(4%,calc(env(safe-area-inset-bottom) + 12px));width:50px;height:50px}
 body[data-winter-finale] #untie{left:50%;bottom:max(3%,calc(env(safe-area-inset-bottom) + 8px));width:42px;height:42px;background:#132b4288;border:1px solid #d3b87b77;animation:none}
 body[data-winter-finale] #untie svg{width:22px;height:22px}
 @media(prefers-reduced-motion:no-preference){body[data-finale] #count{animation:shadeIn 1.5s ease both}}
@@ -245,7 +247,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="sound" aria-label="开启声音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="playing" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg></button>
 <button id="home" aria-label="合上纪念册"><svg viewBox="0 0 24 24"><path d="M5 19V5q0-2 2-2h12v15H7q-4 1 0 3h12M9 3v15"/></svg></button>
 <output id="count" aria-live="off" hidden></output>
-<button id="untie" aria-label="开启贺卡"><svg viewBox="0 0 28 28"><path class="open-book" d="M14 7Q8 4 3 6v15q5-2 11 1 5-3 11-1V6q-5-2-11 1v15M14 7Q16 4 21 3v14q-4 0-7 5"/><path class="replay-ending" d="M5 11a10 10 0 1 1 2.5 9.4M4 3v8h8"/></svg></button>
+<button id="untie" aria-label="开启贺卡"><svg viewBox="0 0 28 28"><path class="enter-story" d="M5 14h18m-8-8 8 8-8 8"/><path class="replay-ending" d="M5 11a10 10 0 1 1 2.5 9.4M4 3v8h8"/></svg></button>
 <section id="reading" role="dialog" aria-modal="true" aria-label="读信" hidden>
 <article id="letterPaper">
  <div id="stationery">
@@ -3026,11 +3028,6 @@ function makeWinterGate(ending=false){
   crystal.scale.setScalar(1.48);
   if(!reduced)recall=makeMemories(reunion,crystal);
  }
- const gate=group(stage);dot(gate,0,0,.29,.29,'#9f3940',0,.104,mat,34);
- dot(gate,0,0,.243,.243,'#c25951',.052,.071,mat,32);
- dot(gate,0,0,.207,.207,'#772e39',.102,.018,mat,32);
- snowMark(gate,0,0,.147,.165);
- for(let sign of [-1,1])cut(gate,[[sign*.19,-.07],[sign*.40,-.32],[sign*.35,-.65],[sign*.14,-.51]],'#af3946',.075,.049);
  const largeFlake=group(stage);
  iceCrystal(largeFlake,.55);
  const faintFlake=group(stage);
@@ -3042,13 +3039,11 @@ function makeWinterGate(ending=false){
   beijing.position.set(bp[0],bp[1],bp[2]);beijing.scale.setScalar(bp[3]);beijing.rotation.set(.01,-.19-.022*sw,.005);
   harbin.position.set(hp[0],hp[1],hp[2]);harbin.scale.setScalar(hp[3]);harbin.rotation.set(.014,.18+.016*sw,-.004);
   portraitTerrain.visible=!landscape;landTerrain.visible=landscape;orbit.visible=false;orbitWide.visible=false;moon.position.set(landscape?-1.6:-2.96,landscape?2.55:4.17,-2.64);
-  const [gx,gy]=landscape?[0,-2.50]:[.12,-1.74];
-  gate.position.set(gx,gy,1.51);gate.visible=!ending&&ready&&loose<.98;gate.rotation.z=-.1+loose*.7;gate.scale.setScalar((1-.92*loose)*(.95+.02*sw));
   largeFlake.position.set(landscape?-4.65:-3.95,landscape?3.00:4.55,-1.0);
   faintFlake.position.set(landscape?1.8:3.86,landscape?3.55:5.13,-.8);
   largeFlake.rotation.z=.11*sw;faintFlake.rotation.z=-.08*sw;
   skyField.position.set(.18*sw,0,0);
-  // The camera moves toward Harbin after the independent wax seal opens.
+  // The camera moves toward Harbin after the entrance is activated.
   if(reunion){
    reunion.position.set(0,landscape?.38:2.25,1.38);
    reunion.scale.setScalar(landscape?.89:1.07);
@@ -3546,7 +3541,7 @@ function jacketFrame(dt){
  if(openTime>=0){
   openTime+=dt;
   if(openTime>(reduced?.02:1.39)){
-   clearJacket();show(5);return
+   clearJacket();visitedScenes.clear();show(5);return
   }
  }
  if(!grip&&openTime<0)untie*=Math.exp(-13*dt);
@@ -3679,6 +3674,12 @@ const pages=[
  ['拆开信封','合起信封','M2 5h20v14H2zM2 5l10 8L22 5M2 19l7-8M15 11l7 8','#20394e','#536b7d','#293849','#ffe2a6',letter,22,4.10,12.25,16.75],
  ['再放一束烟花','再放一束烟花','M12 2v5m0 9v6M2 12h6m8 0h6M5 5l4 4m6 6l4 4M5 19l4-4m6-6l4-4','#13112d','#534e82','#1c2646','#fff4dc',harbin,17,4.46,11.67,19.8]
 ];
+const sceneOrder=[5,0,1,2,3,4];
+const visitedScenes=new Set();
+function nextScene(delta){const n=sceneOrder.indexOf(idx)+delta;return sceneOrder[n]}
+function canMove(delta){const to=nextScene(delta);return to!==undefined&&(delta>0||visitedScenes.has(to))}
+function updateNavigation(){ $('#prev').disabled=!canMove(-1);$('#next').disabled=!canMove(1) }
+function movePage(delta){if(canMove(delta))turnTo(nextScene(delta))}
 let yaw=0,tilt=0,drag=null,actStart=0,raf=null,last=0,W=0,H=0,scale=1,ambient=true,forced=true;
 function theme(){
  const p=pages[idx],night=idx===5||idx===1||idx===2&&target;
@@ -3712,10 +3713,11 @@ function resize(){
 let closing=null,turning=null;
 function turnTo(i){
  if(onCover||!reader.hidden||closing||turning||finishing)return;
+ if(i!==idx&&!(i===nextScene(1)&&canMove(1)||i===nextScene(-1)&&canMove(-1)))return;
  if(i!==idx)soundtrack.sound(1,.32);
 
  if(reduced){show(i);return}
- closing={i,t:0,dir:i<idx?-1:1,angles:hinges.map(h=>[h.joint.rotation.x,h.g.scale.z])};
+ closing={i,t:0,dir:sceneOrder.indexOf(i)<sceneOrder.indexOf(idx)?-1:1,angles:hinges.map(h=>[h.joint.rotation.x,h.g.scale.z])};
  document.body.dataset.ready='false';drag=null;forced=true;wake()
 }
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(loop)}
@@ -3770,7 +3772,7 @@ function loop(now){
 function show(i){
  if(onCover)clearJacket();
  soundtrack.soften(false);
- closing=null;display.style.opacity=1;reset();idx=(i+6)%6;
+ closing=null;display.style.opacity=1;reset();idx=i;visitedScenes.add(idx);updateNavigation();
  display.hidden=idx!==5;fireworksList=[];lastBloom=-1;root.userData.birds=0;R=rng(469+idx*207);
  yaw=tilt=actStart=0;drag=null;last=performance.now();forced=true;ambient=idx!==4;
  document.body.dataset.scene=idx;document.body.dataset.ready='false';
@@ -3806,11 +3808,11 @@ world.addEventListener('pointerup',e=>{
  drag=null
 });
 for(let event of ['pointercancel','lostpointercapture'])world.addEventListener(event,()=>{drag=null});
-$('#prev').onclick=()=>turnTo(idx-1);$('#next').onclick=()=>turnTo(idx+1);$('#replay').onclick=()=>turnTo(idx);$('#act').onclick=()=>{if(idx===3)splash={x:0,z:.15};act()};
+$('#prev').onclick=()=>movePage(-1);$('#next').onclick=()=>movePage(1);$('#replay').onclick=()=>turnTo(idx);$('#act').onclick=()=>{if(idx===3)splash={x:0,z:.15};act()};
 addEventListener('keydown',e=>{
  if(!reader.hidden){if(e.key==='Escape')foldNote();else if(e.key==='Tab')cycleReader(e);return}
  if(onCover){if(e.key==='ArrowRight'||(e.key==='Enter'&&e.target===document.body))openBook();return}
- if(e.key==='ArrowRight')turnTo(idx+1);if(e.key==='ArrowLeft')turnTo(idx-1);if(e.key==='r')turnTo(idx)});
+ if(e.key==='ArrowRight'){e.preventDefault();movePage(1)}if(e.key==='ArrowLeft'){e.preventDefault();movePage(-1)}if(e.key==='r')turnTo(idx)});
 addEventListener('resize',resize);new ResizeObserver(resize).observe(world);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=null}else{last=performance.now();resize()}});
 world.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#err').hidden=false;cancelAnimationFrame(raf);raf=null;if(!reader.hidden)readingRelief.fallback()});
@@ -3829,7 +3831,7 @@ if(quickLetter){
  document.body.dataset.state='1';document.body.dataset.ready='true';theme();pose();soundtrack.soften(true);
  readNote()
 }
-else if(!sealed&&!realTime&&!rehearsal&&/^#[1-6]$/.test(location.hash))show(Number(location.hash[1])-1);
+else if(!sealed&&!realTime&&!rehearsal&&/^#[1-6]$/.test(location.hash)){const i=Number(location.hash[1])-1;sceneOrder.slice(0,sceneOrder.indexOf(i)+1).forEach(n=>visitedScenes.add(n));show(i)}
 else closeVolume();
 
 </script>
