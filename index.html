@@ -50,6 +50,7 @@ body:not([data-cover]) #untie,body:not([data-phase="ready"]) #untie{display:none
 }
 @media(min-aspect-ratio:3/5) and (max-aspect-ratio:119/100){#count{top:9%}#untie{bottom:max(1.7%,env(safe-area-inset-bottom))}}
 @media(min-aspect-ratio:6/5){#count{left:15%;top:50%;font-size:min(4.2vw,5dvh)}#untie{left:86%;bottom:40%}}
+@media(min-aspect-ratio:6/5){body[data-cover][data-winter-gate] #count{left:50%;top:10%;font-size:min(4.0vw,5.6dvh);letter-spacing:.075em}body[data-cover][data-winter-gate][data-phase="last"] #count{font-size:min(7vw,9dvh);letter-spacing:0}}
 @media(max-height:550px) and (orientation:landscape){#replay{left:auto;right:max(8px,env(safe-area-inset-right));top:2px}nav{top:55%;height:60%}}
 body[data-finishing] nav,body[data-finishing] #home,body[data-finishing] #replay{display:none}
 body[data-finale] #count{letter-spacing:.18em;text-indent:.18em;color:#ffe0a5;text-shadow:0 0 18px #ffe8b872}
@@ -2726,6 +2727,7 @@ function winterSophia(parent){
 }
 // Winter-night double-city shadowbox: the city is a floating paper landscape, not a volume cover.
 function makeWinterGate(){
+ document.body.dataset.winterGate='true';
  lights('#ffe1bd','#a3c9ec','#637b9d',.80);key.position.set(-6,11,8);
  const stage=group(root,0,0,0),skyField=group(root),rr=rng(2831);
  const gold='#ecbf73',warm='#fff0c6',navy='#182c48';
@@ -2759,7 +2761,7 @@ function makeWinterGate(){
  function island(parent,w,d){
   const n=44,rad=seq(n,i=>1+rr()*.022* cos(i*.72));
   const p=(i,y,m=1)=>{let a=i*tau/n;return [w*.5*rad[i%n]*cos(a)*m,y,d*.5*rad[i%n]*sin(a)*m]};
-  const layers=[[-.60,.91,'#233c56'],[-.47,.98,'#2f5270'],[-.36,1,'#d2ac73'],[-.30,.998,'#90a4b4'],[-.19,1.01,'#c1ccd0'],[-.045,.995,'#e7e9e2']];
+  const layers=[[-.18,.91,'#7595a6'],[-.15,.98,'#91abb7'],[-.12,1,'#a6bdc6'],[-.09,.998,'#b6c9cf'],[-.065,1.01,'#d4dfe0'],[-.045,.995,'#e8ece8']];
   for(let j=0;j<layers.length-1;j++){
    let a=layers[j],b=layers[j+1];
    for(let i=0;i<n;i++){let k=(i+1)%n;
@@ -2773,8 +2775,8 @@ function makeWinterGate(){
   }
  }
  const beijing=group(stage),harbin=group(stage);
- island(beijing,5.95,2.62);
- island(harbin,5.05,2.65);
+ island(beijing,6.15,3.05);
+ island(harbin,5.38,3.11);
  // Broad soft light leaks behind the two tangible paper snowbanks, giving their edge relief room.
  const glB=haze(beijing,0,1.04,-1.58,6.5,5.4,'#a7bfdf',.21);
  const glH=haze(harbin,.0,2.32,-1.62,6.3,6.1,'#d59a6d',.20);
@@ -2792,9 +2794,136 @@ function makeWinterGate(){
  for(const [x,z,h] of [[-2.77,-.35,.97],[2.72,-.40,1.01],[-2.50,-.59,1.12]])pine(beijing,x,0,z,h);
  for(const [x,z,h] of [[-2.31,-.44,1.14],[2.21,-.43,1.24],[2.40,-.20,.97]])pine(harbin,x,0,z,h);
  winterUIBE(beijing);winterSophia(harbin);
+ // Two connected landscapes, not floating souvenir trays. Behind the monuments,
+ // stacked contour-cut paper shelves make a continuous snowy stage. Their genuine depth
+ // offsets and bevels remain visible from the slightly elevated camera.
+ const portraitTerrain=group(stage),landTerrain=group(stage);
+ function contour(g,outline,bottom,z,c,edge){
+  const lower=outline.map(([x,y],i)=>[x,bottom+.045*sin(i*1.76)]).reverse();
+  cut(g,[...outline,...lower],c,z,.19,mat,shade(c,-.21));
+  if(edge)line(g,outline,.043,edge,z+.042,.019,mat)
+ }
+ function arc(xa,xb,h,freq,shift){
+  return seq(34,i=>{let x=xa+(xb-xa)*i/33;
+   return[x,h+.23*sin(x*freq+shift)+.12*cos(x*1.89+shift*.8)]
+  })
+ }
+ function snowlines(g,outline,z,c,count){
+  for(let i=0;i<count;i++){
+   let j=1+Math.floor(rr()*(outline.length-3)),[x,y]=outline[j],len=.13+rr()*.40;
+   stroke(g,x-len*.5,y-.12,x+len*.5,y-.144,.024,c,z,.012,mat,.012)
+  }
+ }
+ // Distant streets are deliberately lower contrast and less detailed than the landmarks.
+ function cityHorizon(g,left,right,base,z,hScale,harbinStyle){
+  let x=left,colors=harbinStyle?['#3d4f65','#47596e','#3d526b','#536778']:['#38546c','#45607a','#416078','#4e687e'];
+  while(x<right){
+   const w=.32+rr()*.55,h=hScale*(.42+rr()*.64),c=colors[Math.floor(rr()*colors.length)],cx=x+w/2;
+   if(harbinStyle&&rr()>.28){
+    cut(g,[[x,base],[x,base+h*.77],[cx,base+h],[x+w,base+h*.78],[x+w,base]],c,z,.14);
+    stroke(g,x-.025,base+h*.76,cx,base+h+.025,.049,shade(c,.19),z+.027,.012);
+    stroke(g,cx,base+h+.025,x+w+.025,base+h*.76,.044,shade(c,.16),z+.027,.012);
+   }else{
+    bar(g,cx,base,w,h,c,z,.14);
+    bar(g,cx,base+h-.035,w+.03,.047,shade(c,.14),z+.018,.018);
+    if(rr()>.55)bar(g,cx+w*.14,base+h,.10,.10,shade(c,.08),z+.015,.018)
+   }
+   for(let j=0;j<Math.floor(h/.28);j++){
+    for(let k=0;k<Math.floor(w/.20);k++)if(rr()>.46){
+     let xx=x+.13+k*.19,yy=base+.13+j*.26;
+     bar(g,xx,yy,.055,.074,rr()>.75?'#9b997f':shade(c,.35),z+.021,.012,lit)
+    }
+   }
+   x+=w+.055
+  }
+ }
+ // Real branching cut-paper firs with tiered snow cuffs and a copper-coloured trunk.
+ function sculptedPine(g,x,y,z,h,accent=false){
+  const tree=group(g,x,y,z);let deep=accent?'#244b55':'#355765',mid=accent?'#446a70':'#587d83';
+  box(tree,0,0,0,.066*h,h*.51,.08*h,'#73675c');
+  for(let j=0;j<4;j++){
+   let v=h*(.07+j*.170),w=h*(.30-.043*j),r=h*(.54-.054*j);
+   const leaf=[[-w,v+.015*h],[-w*.77,v+.075*h],[-w*.94,v+.13*h],[-w*.55,v+.18*h],[-w*.67,v+.24*h],[-w*.30,v+.27*h],[0,v+r],[w*.29,v+.27*h],[w*.63,v+.245*h],[w*.48,v+.185*h],[w*.92,v+.13*h],[w*.71,v+.071*h],[w,v+.01*h],[w*.43,v-.018*h],[-w*.46,v-.019*h]];
+   cut(tree,leaf,j%2?mid:deep,.036+j*.041,.100*h,mat);
+   const snow=[[-w*.86,v+.03*h],[-w*.61,v+.13*h],[-w*.53,v+.19*h],[-w*.36,v+.21*h],[0,v+r],[w*.34,v+.21*h],[w*.53,v+.18*h],[w*.59,v+.115*h],[w*.84,v+.034*h],[w*.45,v+.083*h],[w*.16,v+.12*h],[0,v+.10*h],[-w*.18,v+.135*h],[-w*.47,v+.071*h]];
+   cut(tree,snow,accent?'#c7d4d9':'#a8bec7',.105+j*.043,.041*h,mat);
+   stroke(tree,0,v+.14*h,0,v+r*.87,.017*h,'#719399',.149+j*.043,.009,mat,.009*h)
+  }
+  // Tiny ground mound beneath every upright pine.
+  dot(tree,0,.018,h*.22,h*.045,'#e1e8e7',.18,.055,mat,15);
+  return tree
+ }
+ function lantern(g,x,y,z,h){
+  const q=group(g,x,y,z),metal='#9e845f',darkMetal='#52616a';
+  dot(q,0,.035,.14,.048,'#a9bac4',.0,.035,mat,18);
+  stroke(q,0,.04,0,h*.73,.051,metal,.045,.047,mat,.039);
+  stroke(q,.025,h*.65,.025,h*.79,.028,'#d9b87f',.071,.015);
+  cut(q,[[-.13,h*.73],[-.15,h*.93],[.15,h*.93],[.13,h*.73]],'#b7a279',.06,.063);
+  cut(q,[[-.106,h*.77],[-.116,h*.91],[.116,h*.91],[.103,h*.77]],'#ffdd95',.102,.015,lit);
+  stroke(q,0,h*.77,0,h*.91,.019,darkMetal,.123,.01);
+  cut(q,[[-.18,h*.93],[0,h*1.025],[.18,h*.93]],'#ad8b5d',.121,.064);
+  dot(q,0,h*1.025,.041,.033,'#ceb591',.153,.022,mat,12);
+  haze(q,0,h*.86,.142,.73,.84,'#ffba5e',.36)
+ }
+ // Portrait design: the eye moves from the distant northern snow city down into Beijing.
+ const pFar=group(portraitTerrain,0,0,-3.3);
+ contour(pFar,arc(-5.60,5.62,.05,.81,1.4),-2.06,-.07,'#334d67','#4e687b');
+ cityHorizon(pFar,-4.95,4.88,.37,.05,2.03,true);
+ cityHorizon(pFar,-5.35,5.30,-3.99,.15,2.06,false);
+ const pMiddle=group(portraitTerrain,0,0,-1.67);
+ const pUpper=[[-5.52,.74],[-4.47,.52],[-3.58,.36],[-2.69,.47],[-1.86,.66],[-.98,.54],[0,.26],[1.05,.09],[2.06,.05],[3.13,.22],[4.28,.52],[5.49,.34]];
+ contour(pMiddle,pUpper,-1.08,.02,'#5b7a8b','#9cb2bf');
+ contour(pMiddle,pUpper.map(([x,y])=>[x,y-.30]),-1.63,.24,'#7797a6','#c2d1d2');
+ contour(pMiddle,pUpper.map(([x,y])=>[x,y-.68]),-2.05,.44,'#476b83','#7b9aab');
+ snowlines(pMiddle,pUpper,.12,'#bccbd0',18);
+ // Blue folds across the continuous valley, giving the golden light somewhere to travel.
+ const pValley=group(portraitTerrain,0,0,-.70);
+ const v1=[[-5.50,-.91],[-4.39,-1.10],[-3.24,-1.27],[-2.36,-1.55],[-1.38,-1.70],[-.28,-1.61],[.75,-1.43],[1.64,-1.52],[2.67,-1.77],[3.79,-2.02],[5.51,-1.76]];
+ const v2=v1.map(([x,y],i)=>[x,y-.58+.16*cos(i*.92)]);
+ contour(pValley,v1,-3.06,.04,'#4c7088','#6e8c9f');
+ contour(pValley,v2,-3.65,.23,'#638798','#9bb4bf');
+ snowlines(pValley,v2,.31,'#b1c6cd',20);
+ const pLower=group(portraitTerrain,0,0,-1.02);
+ const l1=[[-5.5,-3.91],[-4.61,-3.68],[-3.47,-3.90],[-2.35,-4.02],[-1.24,-4.14],[.27,-4.18],[1.42,-4.06],[2.86,-3.72],[4.16,-3.43],[5.54,-3.67]];
+ contour(pLower,l1,-5.35,.04,'#8da6ad','#dce6e6');
+ contour(pLower,l1.map(([x,y],i)=>[x,y-.42+.08*sin(i)]),-6.25,.27,'#c4d3d7','#edf1ed');
+ contour(pLower,arc(-5.5,5.5,-5.30,.91,2.3),-6.56,.50,'#7291a2','#bfd1d7');
+ // Near layers are wider than the 9.9-unit portrait frame, as an immersive papercut stage.
+ const pFront=group(portraitTerrain,0,0,1.56);
+ const pf=[[-5.6,-5.64],[-4.55,-5.49],[-3.72,-5.62],[-2.60,-5.83],[-1.35,-5.93],[0,-6.08],[1.35,-6.04],[2.66,-5.84],[3.54,-5.52],[4.58,-5.28],[5.64,-5.43]];
+ contour(pFront,pf,-6.74,.04,'#96b4c0','#deeaeb');
+ contour(pFront,pf.map(([x,y],i)=>[x,y-.42+.07*sin(i)]),-7.08,.24,'#4f7891','#aec5cf');
+ // A second paper horizon frame in the distance is quieter than the old decorative oval.
+ for(const [x,y,h]of [[-4.05,.52,1.68],[-3.42,.58,1.28],[-2.84,.56,.86],[3.91,.30,1.43],[4.48,.13,1.04],[-4.14,-3.67,1.27],[3.95,-3.32,1.17]])sculptedPine(pMiddle,x,y,.63,h,false);
+ for(const [x,y,h]of [[-4.27,-5.53,2.31],[-3.64,-5.55,1.50],[4.18,-5.29,2.45],[3.50,-5.48,1.55]])sculptedPine(pFront,x,y,.31,h,true);
+ for(const [x,y,z,h]of [[-2.77,-.32,.72,.87],[3.36,-1.68,.50,.80],[2.86,-4.72,.44,1.12],[-3.55,-4.98,.43,.94]])lantern(portraitTerrain,x,y,z,h);
+ // The wider scene has its own continuous middle-ground and lighter snow beneath both cities.
+ const landBack=group(landTerrain,0,0,-3.2);
+ contour(landBack,arc(-7.3,7.3,-1.24,.66,.8),-3.85,-.08,'#3b5872','#627b8c');
+ cityHorizon(landBack,-6.35,-.30,-1.64,.06,2.16,false);
+ cityHorizon(landBack,.35,6.42,-1.67,.08,2.00,true);
+ const landSnow=group(landTerrain,0,0,-1.25);
+ const ls=[[-7.2,-1.74],[-6.1,-1.88],[-4.87,-2.06],[-3.52,-2.02],[-1.63,-2.19],[0,-2.36],[1.44,-2.14],[3.09,-2.03],[4.84,-1.80],[6.0,-1.52],[7.26,-1.68]];
+ contour(landSnow,ls,-3.45,.04,'#8da6b1','#d5e1e3');
+ contour(landSnow,ls.map(([x,y],i)=>[x,y-.37+.10*sin(i*.9)]),-3.83,.29,'#c7d4d8','#e7efed');
+ const lf=group(landTerrain,0,0,1.59);
+ contour(lf,arc(-7.2,7.26,-3.39,.62,.6),-4.20,.19,'#7c9bac','#dae6e8');
+ for(const [x,y,h]of [[-6.23,-1.68,1.43],[-5.63,-1.83,1.00],[6.17,-1.67,1.48],[5.52,-1.92,1.02]])sculptedPine(landSnow,x,y,.25,h,false);
+ for(const [x,y,h]of [[-6.12,-3.34,1.77],[-5.41,-3.32,1.18],[6.03,-3.30,1.84],[5.42,-3.28,1.23]])sculptedPine(lf,x,y,.28,h,true);
+ for(const [x,y,h]of [[-.91,-2.80,.72],[1.06,-2.75,.72],[-4.85,-3.04,.82],[4.85,-3.04,.82]])lantern(landTerrain,x,y,.77,h);
+ // A small, recessed moon and no text take the remaining upper left sky space.
+ const moon=group(stage,0,0,-2.64);
+ const cresc=path('M.32 .72 C-.25 .88 -.79 .36 -.76 -.08 C-.75 -.53 -.28 -.83 .30 -.67 C-.13 -.53 -.35 -.18 -.21 .22 Q-.07 .57 .32 .72 Z',22);
+ cut(moon,cresc,'#aaae99',0,.10,mat,'#718b92');
+ cut(moon,cresc.map(([x,y])=>[x+.016,y+.026]),'#e8dcaf',.045,.055,mat);
+ line(moon,path('M.32 .746 C-.24 .90 -.77 .37 -.744 -.05 C-.73 -.50 -.26 -.80 .316 -.645',18),.027,'#ffe8b0',.092,.014,lit);
+ haze(moon,0,0,-.045,3.6,3.6,'#bdc9bd',.12);
  // Golden path in foreground, with two separately moving dots converging in the celebration.
  function pathPoint(land,u){
-  const P=land?[[-.67,-2.10],[.53,-2.30],[-.49,-.98],[.77,-.89]]:[[1.19,-4.35],[3.44,-1.85],[-3.20,-.10],[-1.07,.26]];
+  let P;
+  if(land)P=[[-.65,-2.11],[-.23,-.78],[.29,-.83],[.66,-2.03]];
+  else if(u<.5){P=[[1.58,-4.33],[3.59,-3.71],[3.47,-2.30],[2.28,-1.68]];u*=2}
+  else{P=[[2.28,-1.68],[1.09,-1.05],[-1.90,-.99],[-1.37,.27]];u=(u-.5)*2}
   let v=1-u;return [v*v*v*P[0][0]+3*v*v*u*P[1][0]+3*v*u*u*P[2][0]+u*u*u*P[3][0],v*v*v*P[0][1]+3*v*v*u*P[1][1]+3*v*u*u*P[2][1]+u*u*u*P[3][1]]
  }
  function route(land){
@@ -2841,11 +2970,11 @@ function makeWinterGate(){
  snowMark(faintFlake,0,0,0,.67);faintFlake.scale.setScalar(.66);
  return (t,loose,opening)=>{
   const landscape=W/H>=1.2,sw=reduced?0:sin(t*.72),waitPhase=document.body.dataset.phase,celebrate=waitPhase==='celebrate',ready=waitPhase==='ready'||waitPhase==='opening';
-  const bp=landscape?[-3.15,-2.06,0,.74]:[-1.20,-4.42,0,.89];
-  const hp=landscape?[2.98,-2.03,0,.77]:[1.13,.33,-.13,.85];
+  const bp=landscape?[-3.34,-2.06,0,.87]:[-1.14,-4.43,0,.98];
+  const hp=landscape?[3.24,-2.03,0,.90]:[1.11,.20,-.13,.96];
   beijing.position.set(bp[0],bp[1],bp[2]);beijing.scale.setScalar(bp[3]);beijing.rotation.set(.01,-.19-.022*sw,.005);
   harbin.position.set(hp[0],hp[1],hp[2]);harbin.scale.setScalar(hp[3]);harbin.rotation.set(.014,.18+.016*sw,-.004);
-  portraitRoute.visible=!landscape;landRoute.visible=landscape;orbit.visible=!landscape;orbitWide.visible=landscape;
+  portraitRoute.visible=!landscape;landRoute.visible=landscape;portraitTerrain.visible=!landscape;landTerrain.visible=landscape;orbit.visible=false;orbitWide.visible=false;moon.position.set(landscape?-1.6:-2.96,landscape?2.55:4.17,-2.64);
   const timePulse=reduced?.20:((t*.22)%1);
   let f=celebrate?smooth(clamp(bloomTime/.7))*.5+(1-smooth(clamp(bloomTime/.7)))*timePulse:timePulse;
   let q=celebrate?1-f:(1-timePulse);
@@ -2855,8 +2984,8 @@ function makeWinterGate(){
   convergence.visible=celebrate&&!reduced&&bloomTime<1.8;
   convergence.scale.setScalar(.24+1.52*smooth(clamp(bloomTime/.58)));
   gate.position.set(gx,gy,1.51);gate.visible=ready&&loose<.98;gate.rotation.z=-.1+loose*.7;gate.scale.setScalar((1-.92*loose)*(.95+.02*sw));
-  largeFlake.position.set(landscape?-1.1:-3.46,landscape?2.82:3.84,-1.0);
-  faintFlake.position.set(landscape?1.8:3.47,landscape?-3.44:-3.48,-.8);
+  largeFlake.position.set(landscape?-4.65:-3.95,landscape?3.00:4.55,-1.0);
+  faintFlake.position.set(landscape?1.8:3.86,landscape?3.55:5.13,-.8);
   largeFlake.rotation.z=.11*sw;faintFlake.rotation.z=-.08*sw;
   skyField.position.set(.18*sw,0,0);
   // The path becomes a camera lead into Harbin after opening. Existing cover state/clock unchanged.
@@ -2864,12 +2993,13 @@ function makeWinterGate(){
   stage.scale.setScalar(1+push*1.46);
   stage.position.set(-push*hp[0]*1.6,-push*(hp[1]+2.24)*1.45,push*3.7);
   stage.rotation.set(.168-push*.035,.021*sw,.01*push);
-  camera.fov=360/PI*Math.atan(max(landscape?10.2:16.3,(landscape?15.2:9.48)*H/W)/60);
+  camera.fov=360/PI*Math.atan(max(landscape?10.3:16.3,(landscape?15.4:9.54)*H/W)/60);
   camera.aspect=W/H;camera.position.set(0,0,30);camera.lookAt(0,0,0);camera.updateProjectionMatrix()
  }
 }
 function makeCover(ending=false){
  if(!ending)return makeWinterGate();
+ delete document.body.dataset.winterGate;
  lights('#ffdfbf','#e3e8ff','#c3ddff',.8);
  key.position.set(-6,10,11);
  const volume=group(root,0,0,0),hinge=group(volume,-3.53,0,.09),front=group(hinge,3.53);
