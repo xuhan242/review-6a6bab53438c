@@ -64,7 +64,7 @@ body[data-finale] #count{letter-spacing:.18em;text-indent:.18em;color:#ffe0a5;te
 #letterText.typeset span{text-wrap:pretty}
 #letterText.typeset>*{display:block;white-space:pre-wrap;margin:0 0 .82em}
 #letterText.typeset .salute{color:#883f34;font-size:1.15em;letter-spacing:.05em;margin-bottom:.65em}
-#letterText.typeset strong{font-weight:700;text-wrap:balance;line-height:1.82;margin:.2em 0 1em;color:#96382c}
+#letterText.typeset strong{font-weight:700;text-wrap:pretty;line-height:1.82;margin:.2em 0 1em;color:#96382c}
 #letterText.typeset .signature{text-align:right;font-variant-numeric:tabular-nums;color:#775540;font-size:.96em;margin:0}
 #stationery{position:relative;display:flex;align-items:center;justify-content:center;flex:none;height:60px;gap:10px;color:var(--gold)}
 #stationery:before,#stationery:after{content:"";height:1px;flex:0 1 19%;background:linear-gradient(to right,transparent,#c6995c)}
@@ -105,11 +105,12 @@ body[data-reading] #tooth{opacity:.22}
 #letterText{font:300 clamp(18px,5.06vw,22px)/1.86 WinterLetter,"Kaiti SC",STKaiti,KaiTi,serif;font-synthesis:none;color:#36251d;letter-spacing:.026em;scrollbar-width:none;text-shadow:0 .75px 0 #fffef7e0;-webkit-font-smoothing:antialiased}
 #letterText::-webkit-scrollbar{display:none}
 #reading[data-relief] #letterText{padding:0 clamp(22px,6.45vw,52px) .32em clamp(24px,6.9vw,55px)}
-#letterText.typeset>*{margin:0 0 .72em}
+#letterText.typeset>*{margin:0 0 .72em;text-indent:2em;text-align:left}
+#letterText.typeset .salute,#letterText.typeset .signature{text-indent:0}
 #letterText.typeset .salute{color:#8d3829;font-size:1.23em;letter-spacing:.045em;line-height:1.6;margin-bottom:.53em}
-#letterText.typeset .signoff{font-size:1.04em;text-align:right;color:#694332;letter-spacing:.04em;margin:.95em 0 .2em}
+#letterText.typeset .signoff{font-size:1em;text-align:left;color:#694332;letter-spacing:inherit;margin:0 0 .72em}
 #letterText.typeset .signature{font-size:.96em;text-align:right;color:#6b4631;letter-spacing:.035em}
-#letterText.typeset strong{color:#9e3728;font-weight:300;-webkit-text-stroke:.37px currentColor;letter-spacing:.006em;margin:.1em 0 .8em;font-size:.953em;line-height:1.83}
+#letterText.typeset strong{color:#9e3728;font-weight:300;-webkit-text-stroke:.37px currentColor;letter-spacing:.006em;margin:.1em 0 .8em;font-size:1em;line-height:1.83}
 #reading[data-relief] #moreLetter{border-radius:50%;width:46px;min-width:46px;min-height:46px;height:46px;color:#804627;background:radial-gradient(ellipse at 32% 20%,#fffbee,#ffe7b7);box-shadow:inset 0 0 0 2px #ffeec8,inset 0 0 0 3px #c4a067,0 2px 0 #ab7040,2px 4px 7px #5e300d59}
 #reading[data-relief] #finishLetter{background:radial-gradient(ellipse at 26% 18%,#e07355,#b63a2d 48%,#771e14);border:3px double #e77d52;box-shadow:0 2px 0 #792519,1px 5px 8px #69340c60,inset 0 2px 5px #67201282}
 #reading[data-relief] #readMore button{transform:translateY(4px)}
